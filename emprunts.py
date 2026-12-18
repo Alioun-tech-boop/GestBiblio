@@ -18,7 +18,7 @@ from datetime import date, timedelta
 DUREE_EMPRUNT = 14  # nombre de jours avant la date de retour prévue
 
 
-# ---------- Fonctions d'aide ----------
+# Fonctions d'aide
 
 def livre_existe(livres, id_livre):
     """Renvoie True si le livre existe."""
