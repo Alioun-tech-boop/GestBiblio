@@ -2,6 +2,8 @@
 
 Format d'un membre : {"id": 1, "nom": "...", "prenom": "...", "email": "..."}
 """
+import re
+
 import stockage
 
 FICHIER = "membres"
@@ -24,7 +26,7 @@ def _valider(nom, prenom, email, membres, id_ignore=None):
     """Lève ValueError si les informations sont invalides."""
     if not nom or not prenom:
         raise ValueError("Le nom et le prénom sont obligatoires.")
-    if "@" not in email:
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise ValueError("Adresse e-mail invalide.")
     for membre in membres:
         if membre["id"] != id_ignore and membre["email"] == email:

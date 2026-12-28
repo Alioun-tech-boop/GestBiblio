@@ -33,6 +33,12 @@ class TestInscrireMembre(TestAvecDonnees):
         with self.assertRaisesRegex(ValueError, "e-mail invalide"):
             membres.inscrire_membre("Zio", "Jolene", "pas-un-email")
 
+    def test_email_incomplet_refuse(self):
+        for email in ("@", "a@", "@x.org", "a@x", "a b@x.org", "a@@x.org"):
+            with self.subTest(email=email):
+                with self.assertRaisesRegex(ValueError, "e-mail invalide"):
+                    membres.inscrire_membre("Zio", "Jolene", email)
+
     def test_email_deja_utilise_refuse_meme_avec_une_autre_casse(self):
         membres.inscrire_membre("A", "B", "a@x.org")
         with self.assertRaisesRegex(ValueError, "déjà utilisée"):
