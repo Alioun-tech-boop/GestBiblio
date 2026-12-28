@@ -7,6 +7,10 @@ from pathlib import Path
 DOSSIER_DONNEES = Path(__file__).parent / "data"
 
 
+class ErreurStockage(ValueError):
+    """Fichier de données illisible ou impossible à écrire."""
+
+
 def charger_donnees(nom, defaut=None):
     """Charge les données JSON ou retourne une valeur par défaut."""
     chemin = DOSSIER_DONNEES / f"{nom}.json"
@@ -14,8 +18,13 @@ def charger_donnees(nom, defaut=None):
     if not chemin.exists():
         return [] if defaut is None else defaut
 
-    with chemin.open("r", encoding="utf-8") as fichier:
-        return json.load(fichier)
+    try:
+        with chemin.open("r", encoding="utf-8") as fichier:
+            return json.load(fichier)
+    except (json.JSONDecodeError, UnicodeDecodeError) as erreur:
+        raise ErreurStockage(
+            f"Le fichier {chemin.name} est mal formé."
+        ) from erreur
 
 
 def sauvegarder_donnees(nom, donnees):
