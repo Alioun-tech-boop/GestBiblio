@@ -22,11 +22,7 @@ import unicodedata
 
 
 # Import du module commun de stockage.
-try:
-    from stockage import charger_donnees, sauvegarder_donnees
-except ImportError:
-    charger_donnees = None
-    sauvegarder_donnees = None
+from stockage import charger_donnees, sauvegarder_donnees
 
 
 FICHIER_DONNEES = "livres"
@@ -45,11 +41,6 @@ class ErreurGestionLivres(Exception):
 
 def _charger_livres() -> list[dict[str, Any]]:
     """Charge le catalogue depuis stockage.py et vérifie sa structure."""
-    if charger_donnees is None:
-        raise RuntimeError(
-            "Le module stockage.py doit fournir charger_donnees(nom, defaut=...)."
-        )
-
     donnees = charger_donnees(FICHIER_DONNEES, defaut=[])
     if donnees is None:
         return []
@@ -62,10 +53,6 @@ def _charger_livres() -> list[dict[str, Any]]:
 
 def _sauvegarder_livres(livres: list[dict[str, Any]]) -> None:
     """Enregistre le catalogue via le module commun stockage.py."""
-    if sauvegarder_donnees is None:
-        raise RuntimeError(
-            "Le module stockage.py doit fournir sauvegarder_donnees(nom, donnees)."
-        )
     sauvegarder_donnees(FICHIER_DONNEES, livres)
 
 
