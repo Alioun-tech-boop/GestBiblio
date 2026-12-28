@@ -14,6 +14,9 @@ chacun une clé "id".
 """
 
 from datetime import date, timedelta
+import livres as module_livres
+import membres as module_membres
+import stockage
 
 DUREE_EMPRUNT = 14  # nombre de jours avant la date de retour prévue
 
@@ -36,11 +39,11 @@ def membre_existe(membres, id_membre):
     return False
 
 
-def livre_est_emprunte(emprunts, id_livre):
-    """Renvoie True si le livre est actuellement emprunté."""
-    for emprunt in emprunts:
-        if emprunt["id_livre"] == id_livre and emprunt["date_retour"] is None:
-            return True
+def livre_disponible(livres, id_livre):
+    """Renvoie True s'il reste au moins un exemplaire."""
+    for livre in livres:
+        if livre["id"] == id_livre:
+            return livre["exemplaires_disponibles"] > 0
     return False
 
 
@@ -56,8 +59,8 @@ def emprunter(emprunts, livres, membres, id_livre, id_membre):
         raise ValueError("Ce livre n'existe pas.")
     if not membre_existe(membres, id_membre):
         raise ValueError("Ce membre n'existe pas.")
-    if livre_est_emprunte(emprunts, id_livre):
-        raise ValueError("Ce livre est déjà emprunté.")
+    if not livre_disponible(livres, id_livre):
+        raise ValueError("Aucun exemplaire disponible.")
 
     aujourdhui = date.today()
     retour_prevu = aujourdhui + timedelta(days=DUREE_EMPRUNT)
@@ -75,16 +78,15 @@ def emprunter(emprunts, livres, membres, id_livre, id_membre):
 
 # ---------- Rendre ----------
 
-def rendre(emprunts, id_livre):
-    """Marque le livre comme rendu aujourd'hui et renvoie l'emprunt.
-
-    Lève une ValueError si le livre n'est pas emprunté.
-    """
+def rendre(emprunts, id_livre, id_membre):
+    """Marque l'emprunt de ce membre comme rendu et le renvoie."""
     for emprunt in emprunts:
-        if emprunt["id_livre"] == id_livre and emprunt["date_retour"] is None:
+        if (emprunt["id_livre"] == id_livre
+                and emprunt["id_membre"] == id_membre
+                and emprunt["date_retour"] is None):
             emprunt["date_retour"] = date.today().isoformat()
             return emprunt
-    raise ValueError("Ce livre n'est pas emprunté.")
+    raise ValueError("Ce membre n'a pas emprunté ce livre.")
 
 
 # ---------- Lister ----------
