@@ -25,6 +25,8 @@ def charger_donnees(nom, defaut=None):
         raise ErreurStockage(
             f"Le fichier {chemin.name} est mal formé."
         ) from erreur
+    except OSError as erreur:
+        raise ErreurStockage(f"Impossible de lire {chemin.name}.") from erreur
 
 
 def sauvegarder_donnees(nom, donnees):
@@ -45,6 +47,9 @@ def sauvegarder_donnees(nom, donnees):
             fichier.flush()
 
         temporaire.replace(chemin)
+
+    except OSError as erreur:
+        raise ErreurStockage(f"Impossible d'écrire {chemin.name}.") from erreur
 
     finally:
         if temporaire.exists():

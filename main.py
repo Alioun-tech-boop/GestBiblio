@@ -3,6 +3,7 @@ from emprunts import menu_emprunts
 from livres import menu_livres
 from membres import menu_membres
 from statistiques import menu_stats
+from stockage import ErreurStockage
 
 # Chaque module ajoute ici son entrée : (libellé, fonction du sous-menu)
 MENUS = {
@@ -28,7 +29,10 @@ def main():
             print("Au revoir !")
             return
         if choix in MENUS:
-            MENUS[choix][1]()
+            try:
+                MENUS[choix][1]()
+            except ErreurStockage as erreur:
+                print(f"Erreur : {erreur}")
         else:
             print("Choix invalide.")
 
