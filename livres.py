@@ -75,20 +75,32 @@ def _normaliser(texte: str) -> str:
     return "".join(c for c in texte if unicodedata.category(c) != "Mn")
 
 
-def _prochain_id(livres: list[dict[str, Any]]) -> int:
-    """Retourne un identifiant numérique disponible."""
-    ids = [
-        livre.get("id", 0)
-        for livre in livres
-        if isinstance(livre.get("id", 0), int)
-    ]
-    return max(ids, default=0) + 1
-
-
 def _valider_texte(valeur: Any, nom_champ: str) -> str:
     if not isinstance(valeur, str) or not valeur.strip():
         raise ValueError(f"Le champ « {nom_champ} » est obligatoire.")
     return valeur.strip()
+
+
+def _prochain_id(livres: list[dict[str, Any]]) -> int:
+    """Retourne un identifiant jamais utilisé dans le catalogue ou les emprunts."""
+    ids = [
+        livre.get("id", 0)
+        for livre in livres
+        if isinstance(livre.get("id"), int)
+        and not isinstance(livre.get("id"), bool)
+    ]
+
+    emprunts = charger_donnees("emprunts", defaut=[])
+
+    if isinstance(emprunts, list):
+        ids.extend(
+            emprunt.get("id_livre", 0)
+            for emprunt in emprunts
+            if isinstance(emprunt.get("id_livre"), int)
+            and not isinstance(emprunt.get("id_livre"), bool)
+        )
+
+    return max(ids, default=0) + 1
 
 
 def _valider_entier(valeur: Any, nom_champ: str, minimum: int = 0) -> int:

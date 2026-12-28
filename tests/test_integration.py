@@ -4,7 +4,7 @@ import unittest
 import emprunts
 import livres
 import membres
-import stats
+import statistiques as stats
 import stockage
 from tests.outils import TestAvecDonnees
 
