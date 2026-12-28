@@ -44,6 +44,25 @@ class TestStockage(unittest.TestCase):
 
         self.assertEqual(contenu, donnees)
 
+    def test_fichier_mal_forme_refuse_sans_etre_modifie(self):
+        chemin = self.dossier / "livres.json"
+        chemin.write_text("{pas du json", encoding="utf-8")
+
+        with self.assertRaises(stockage.ErreurStockage):
+            stockage.charger_donnees("livres")
+
+        self.assertEqual(chemin.read_text(encoding="utf-8"), "{pas du json")
+
+    def test_echec_ecriture_conserve_les_donnees(self):
+        stockage.sauvegarder_donnees("livres", [{"id": 1}])
+
+        with patch.object(Path, "replace", side_effect=OSError):
+            with self.assertRaises(stockage.ErreurStockage):
+                stockage.sauvegarder_donnees("livres", [])
+
+        self.assertEqual(stockage.charger_donnees("livres"), [{"id": 1}])
+        self.assertEqual(list(self.dossier.glob("*.tmp")), [])
+
 
 if __name__ == "__main__":
     unittest.main()
