@@ -2,7 +2,7 @@
 from emprunts import menu_emprunts
 from livres import menu_livres
 from membres import menu_membres
-from stats import menu_stats
+from statistiques import menu_stats
 
 # Chaque module ajoute ici son entrée : (libellé, fonction du sous-menu)
 MENUS = {
