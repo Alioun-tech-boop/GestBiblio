@@ -4,7 +4,7 @@ import unittest
 import emprunts
 import livres
 import membres
-import stats
+import statistiques
 import stockage
 from tests.outils import TestAvecDonnees
 
@@ -46,15 +46,15 @@ class TestScenarioComplet(TestAvecDonnees):
 
         # Statistiques pendant l'emprunt
         liste = self.lire("emprunts")
-        self.assertEqual(stats.livres_plus_empruntes(liste), [(livre["id"], 1)])
-        self.assertEqual(stats.membres_plus_actifs(liste), [(membre["id"], 1)])
-        self.assertAlmostEqual(stats.taux_occupation(liste, livres.lister_livres()), 100.0)
+        self.assertEqual(statistiques.livres_plus_empruntes(liste), [(livre["id"], 1)])
+        self.assertEqual(statistiques.membres_plus_actifs(liste), [(membre["id"], 1)])
+        self.assertAlmostEqual(statistiques.taux_occupation(liste, livres.lister_livres()), 100.0)
 
         # Retour : tout redevient possible
         self.rendre(livre["id"], membre["id"])
         self.assertEqual(livres.obtenir_livre_par_id(livre["id"])["exemplaires_disponibles"], 1)
         self.assertAlmostEqual(
-            stats.taux_occupation(self.lire("emprunts"), livres.lister_livres()), 0.0)
+            statistiques.taux_occupation(self.lire("emprunts"), livres.lister_livres()), 0.0)
         membres.desinscrire_membre(membre["id"])
         self.assertTrue(livres.supprimer_livre(livre["id"]))
 
@@ -83,8 +83,8 @@ class TestScenarioComplet(TestAvecDonnees):
             self.emprunter(livre["id"], troisieme["id"])
 
         liste = self.lire("emprunts")
-        self.assertEqual(stats.livres_plus_empruntes(liste), [(livre["id"], 2)])
-        self.assertAlmostEqual(stats.taux_occupation(liste, livres.lister_livres()), 100.0)
+        self.assertEqual(statistiques.livres_plus_empruntes(liste), [(livre["id"], 2)])
+        self.assertAlmostEqual(statistiques.taux_occupation(liste, livres.lister_livres()), 100.0)
 
 
 if __name__ == "__main__":
