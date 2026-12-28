@@ -37,7 +37,6 @@ python main.py
 
 ```bash
 python -m unittest discover -s tests -t . -v
-python -m unittest discover -s filesTests -v
 ```
 
 ## Projet collaboratif
