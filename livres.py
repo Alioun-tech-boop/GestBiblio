@@ -76,14 +76,26 @@ def _normaliser(texte: str) -> str:
 
 
 def _prochain_id(livres: list[dict[str, Any]]) -> int:
-    """Retourne un identifiant numérique disponible."""
+    """Retourne un identifiant jamais utilisé, même dans l'historique."""
     ids = [
-        livre.get("id", 0)
+        livre["id"]
         for livre in livres
-        if isinstance(livre.get("id", 0), int)
+        if isinstance(livre.get("id"), int)
+        and not isinstance(livre.get("id"), bool)
     ]
-    return max(ids, default=0) + 1
 
+    emprunts = charger_donnees("emprunts", defaut=[]) or []
+
+    if isinstance(emprunts, list):
+        ids.extend(
+            emprunt["id_livre"]
+            for emprunt in emprunts
+            if isinstance(emprunt, dict)
+            and isinstance(emprunt.get("id_livre"), int)
+            and not isinstance(emprunt.get("id_livre"), bool)
+        )
+
+    return max(ids, default=0) + 1
 
 def _valider_texte(valeur: Any, nom_champ: str) -> str:
     if not isinstance(valeur, str) or not valeur.strip():
