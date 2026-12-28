@@ -69,6 +69,8 @@ def _prochain_id(livres: list[dict[str, Any]]) -> int:
         for livre in livres
         if isinstance(livre.get("id", 0), int)
     ]
+    # Un identifiant présent dans l'historique des emprunts n'est pas réutilisé
+    ids += [e["id_livre"] for e in charger_donnees("emprunts", defaut=[])]
     return max(ids, default=0) + 1
 
 
