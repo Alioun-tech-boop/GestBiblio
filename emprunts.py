@@ -109,3 +109,60 @@ def lister_en_retard(emprunts):
         if retour_prevu < aujourdhui:
             en_retard.append(emprunt)
     return en_retard
+
+
+
+# ---------- Menu ----------
+
+def demander_id(message):
+    saisie = input(message).strip()
+    if not saisie.isdecimal():
+        raise ValueError("L'identifiant doit être un nombre.")
+    return int(saisie)
+
+
+def afficher_emprunts(liste):
+    if not liste:
+        print("Aucun emprunt.")
+    for e in liste:
+        print(f"Livre {e['id_livre']} - Membre {e['id_membre']} - à rendre le {e['date_retour_prevue']}")
+
+
+
+def menu_emprunts():
+    while True:
+        print("\n--- Gestion des emprunts ---")
+        print("1. Emprunter un livre")
+        print("2. Rendre un livre")
+        print("3. Emprunts en cours")
+        print("4. Emprunts en retard")
+        print("0. Retour")
+        choix = input("Votre choix : ").strip()
+
+        try:
+            liste = stockage.charger_donnees("emprunts")
+            if choix == "1":
+                id_livre = demander_id("Identifiant du livre : ")
+                id_membre = demander_id("Identifiant du membre : ")
+                emprunter(liste, module_livres.lister_livres(),
+                          module_membres.lister_membres(), id_livre, id_membre)
+                module_livres.mettre_a_jour_disponibilite(id_livre, -1)
+                stockage.sauvegarder_donnees("emprunts", liste)
+                print("Emprunt enregistré.")
+            elif choix == "2":
+                id_livre = demander_id("Identifiant du livre : ")
+                id_membre = demander_id("Identifiant du membre : ")
+                rendre(liste, id_livre, id_membre)
+                module_livres.mettre_a_jour_disponibilite(id_livre, 1)
+                stockage.sauvegarder_donnees("emprunts", liste)
+                print("Livre rendu.")
+            elif choix == "3":
+                afficher_emprunts(lister_en_cours(liste))
+            elif choix == "4":
+                afficher_emprunts(lister_en_retard(liste))
+            elif choix == "0":
+                return
+            else:
+                print("Choix invalide.")
+        except (ValueError, module_livres.ErreurGestionLivres) as erreur:
+            print(f"Erreur : {erreur}")
