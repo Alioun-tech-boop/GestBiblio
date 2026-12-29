@@ -1,4 +1,4 @@
-"""Test de bout en bout : les 4 modules et stockage.py travaillent ensemble."""
+﻿"""Test de bout en bout : les 4 modules et stockage.py travaillent ensemble."""
 import unittest
 
 import emprunts
@@ -34,7 +34,7 @@ class TestScenarioComplet(TestAvecDonnees):
         self.assertEqual(livres.obtenir_livre_par_id(livre["id"])["exemplaires_disponibles"], 0)
         self.assertEqual(len(emprunts.lister_en_cours(self.lire("emprunts"))), 1)
 
-        # Un deuxième emprunt du même livre est refusé
+        # Un deuxiÃ¨me emprunt du mÃªme livre est refusÃ©
         with self.assertRaisesRegex(ValueError, "Aucun exemplaire"):
             self.emprunter(livre["id"], membre["id"])
 
@@ -89,3 +89,4 @@ class TestScenarioComplet(TestAvecDonnees):
 
 if __name__ == "__main__":
     unittest.main()
+
